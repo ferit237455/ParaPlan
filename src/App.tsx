@@ -5,6 +5,11 @@ import { AuthProvider } from '@/features/auth/AuthProvider'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { ProtectedRoute, PublicOnlyRoute } from '@/features/auth/RouteGuards'
+import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { NotificationsPage } from '@/features/notifications/NotificationsPage'
+import { EditPaymentPage } from '@/features/payments/EditPaymentPage'
+import { NewPaymentPage } from '@/features/payments/NewPaymentPage'
+import { PaymentsPage } from '@/features/payments/PaymentsPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 
 const queryClient = new QueryClient({
@@ -30,24 +35,10 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<AppShell />}>
                 <Route index element={<Navigate to="/dashboard" replace />} />
-                <Route
-                  path="/dashboard"
-                  element={
-                    <PlaceholderPage
-                      title="Ana Sayfa"
-                      description="Aktif çalışma alanı özeti ve yaklaşan ödemeler."
-                    />
-                  }
-                />
-                <Route
-                  path="/payments"
-                  element={
-                    <PlaceholderPage
-                      title="Ödemeler"
-                      description="Yinelenen ödemelerin listesi ve yönetimi."
-                    />
-                  }
-                />
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/payments" element={<PaymentsPage />} />
+                <Route path="/payments/new" element={<NewPaymentPage />} />
+                <Route path="/payments/:id/edit" element={<EditPaymentPage />} />
                 <Route
                   path="/calendar"
                   element={
@@ -66,15 +57,7 @@ export default function App() {
                     />
                   }
                 />
-                <Route
-                  path="/notifications"
-                  element={
-                    <PlaceholderPage
-                      title="Bildirimler"
-                      description="Uygulama içi yaklaşan ödeme bildirim merkezi."
-                    />
-                  }
-                />
+                <Route path="/notifications" element={<NotificationsPage />} />
                 <Route
                   path="/savings"
                   element={

@@ -225,7 +225,20 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "get_workspace_dashboard":
+{ Args: { "p_workspace_id": string }; Returns: Json
+                           },
+"get_workspace_payments":
+{ Args: { "p_workspace_id": string }; Returns: {
+              "amount": string,"assigned_to": string,"category": string,"created_at": string,"created_by": string,"effective_next_due_date": string,"end_date": string,"frequency": string,"id": string,"is_active": boolean,"is_expired": boolean,"monthly_equivalent": string,"name": string,"next_due_date": string,"notes": string,"start_date": string,"updated_at": string,"workspace_id": string
+            }[]
+                           },
+"mark_notification_read":
+{ Args: { "p_notification_id": string }; Returns: undefined
+                           },
+"sync_my_notifications":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           }
           }
           Enums: {
             [_ in never]: never

@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/authContext'
 import { useWorkspaceBootstrap } from '@/features/auth/useWorkspaceBootstrap'
+import { useNotificationSync } from '@/features/notifications/useNotifications'
 import { cn } from '@/lib/utils'
 
 interface NavItem {
@@ -46,8 +47,9 @@ export function AppShell() {
   const [signingOut, setSigningOut] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
-  const { signOut } = useAuth()
+  const { user, signOut } = useAuth()
   const { activeWorkspace } = useWorkspaceBootstrap()
+  const { data: unreadCount = 0 } = useNotificationSync(Boolean(user))
 
   const isSecondaryActive = secondaryNavItems.some((item) =>
     location.pathname.startsWith(item.to),
@@ -170,7 +172,11 @@ export function AppShell() {
             <div className="flex shrink-0 items-center gap-1.5">
               <Link
                 to="/notifications"
-                aria-label="Bildirimler"
+                aria-label={
+                  unreadCount > 0
+                    ? `Bildirimler (${unreadCount} okunmamış)`
+                    : 'Bildirimler'
+                }
                 className={cn(
                   'relative inline-flex size-11 items-center justify-center rounded-xl transition-colors hover:bg-accent hover:text-accent-foreground',
                   location.pathname === '/notifications' &&
@@ -178,6 +184,11 @@ export function AppShell() {
                 )}
               >
                 <Bell className="size-5" />
+                {unreadCount > 0 && (
+                  <span className="absolute right-1.5 top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
               </Link>
             </div>
           </div>
