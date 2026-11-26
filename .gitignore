@@ -15,6 +15,7 @@ dist-ssr
 .env.*
 !.env.example
 supabase/.temp
+/docs/
 
 # Editor directories and files
 .vscode/*
