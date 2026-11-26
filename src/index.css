@@ -30,26 +30,27 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0.015 264);
+  /* Yeşil ve krem — modern, sade fintech paleti */
+  --background: oklch(0.982 0.008 88);
+  --foreground: oklch(0.21 0.022 155);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0.015 264);
+  --card-foreground: oklch(0.21 0.022 155);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0.015 264);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
+  --popover-foreground: oklch(0.21 0.022 155);
+  --primary: oklch(0.37 0.095 152);
+  --primary-foreground: oklch(0.985 0.005 90);
+  --secondary: oklch(0.948 0.013 88);
+  --secondary-foreground: oklch(0.26 0.035 152);
+  --muted: oklch(0.955 0.01 88);
+  --muted-foreground: oklch(0.48 0.018 150);
+  --accent: oklch(0.94 0.026 152);
+  --accent-foreground: oklch(0.30 0.08 152);
+  --destructive: oklch(0.52 0.19 25);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --radius: 0.625rem;
+  --border: oklch(0.905 0.013 88);
+  --input: oklch(0.885 0.014 88);
+  --ring: oklch(0.37 0.095 152);
+  --radius: 0.75rem;
 }
 
 @layer base {
