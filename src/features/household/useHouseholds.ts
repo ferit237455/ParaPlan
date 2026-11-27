@@ -15,6 +15,20 @@ import {
   transferOwnership,
 } from './api'
 
+const NON_RETRYABLE_PG_CODES = new Set(['42501', 'P0002', '22P02'])
+
+function shouldRetryHouseholdQuery(
+  failureCount: number,
+  error: Error,
+): boolean {
+  const code =
+    'code' in error ? String((error as { code?: unknown }).code ?? '') : ''
+  if (NON_RETRYABLE_PG_CODES.has(code)) {
+    return false
+  }
+  return failureCount < 3
+}
+
 export function useMyHouseholds(enabled: boolean) {
   return useQuery({
     queryKey: ['households'],
@@ -27,6 +41,7 @@ export function useHouseholdDetail(workspaceId: string | undefined) {
   return useQuery({
     queryKey: ['household', workspaceId],
     enabled: Boolean(workspaceId),
+    retry: shouldRetryHouseholdQuery,
     queryFn: () => fetchHouseholdDetail(workspaceId!),
   })
 }
@@ -35,6 +50,7 @@ export function useJoinCode(workspaceId: string | undefined, enabled: boolean) {
   return useQuery({
     queryKey: ['household', workspaceId, 'joinCode'],
     enabled: Boolean(workspaceId) && enabled,
+    retry: shouldRetryHouseholdQuery,
     queryFn: () => fetchJoinCode(workspaceId!),
   })
 }

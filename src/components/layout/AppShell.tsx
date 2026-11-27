@@ -1,4 +1,4 @@
-import { useMemo, useState, type ComponentType } from 'react'
+import { Suspense, useMemo, useState, type ComponentType } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import {
   Bell,
@@ -16,6 +16,10 @@ import {
   X,
 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
+import {
+  PageLoadingFallback,
+  RouteErrorBoundary,
+} from '@/components/layout/RouteBoundary'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/authContext'
 import { useWorkspaceBootstrap } from '@/features/auth/useWorkspaceBootstrap'
@@ -243,7 +247,11 @@ export function AppShell() {
 
         <main className="min-w-0 flex-1 pb-24 lg:pb-10">
           <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-            <Outlet />
+            <RouteErrorBoundary resetKey={location.pathname}>
+              <Suspense fallback={<PageLoadingFallback />}>
+                <Outlet />
+              </Suspense>
+            </RouteErrorBoundary>
           </div>
         </main>
       </div>
