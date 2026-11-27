@@ -5,6 +5,7 @@ import { AuthProvider } from '@/features/auth/AuthProvider'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { ProtectedRoute, PublicOnlyRoute } from '@/features/auth/RouteGuards'
+import { CalendarPage } from '@/features/calendar/CalendarPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { HouseholdDetailPage } from '@/features/household/HouseholdDetailPage'
 import { HouseholdsPage } from '@/features/household/HouseholdsPage'
@@ -41,15 +42,7 @@ export default function App() {
                 <Route path="/payments" element={<PaymentsPage />} />
                 <Route path="/payments/new" element={<NewPaymentPage />} />
                 <Route path="/payments/:id/edit" element={<EditPaymentPage />} />
-                <Route
-                  path="/calendar"
-                  element={
-                    <PlaceholderPage
-                      title="Takvim"
-                      description="Yaklaşan ödeme tarihlerinin takvim görünümü."
-                    />
-                  }
-                />
+                <Route path="/calendar" element={<CalendarPage />} />
                 <Route path="/household" element={<HouseholdsPage />} />
                 <Route path="/household/:id" element={<HouseholdDetailPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
