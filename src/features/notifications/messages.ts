@@ -70,6 +70,32 @@ export function getNotificationCopy(
     }
   }
 
+  if (kind === 'payment_due') {
+    const remaining = diffIsoDays(todayIso, dueDate)
+    if (remaining === 0) {
+      return {
+        badge: 'Bugün',
+        message: `Ödemeniz bugün (${formattedDate}).`,
+      }
+    }
+    if (remaining === 1) {
+      return {
+        badge: 'Yarın',
+        message: `Ödemeniz yarın (${formattedDate}).`,
+      }
+    }
+    if (remaining >= 2) {
+      return {
+        badge: 'Yaklaşan Ödeme',
+        message: `Ödemenize ${remaining} gün kaldı (${formattedDate}).`,
+      }
+    }
+    return {
+      badge: 'Ödeme Hatırlatması',
+      message: `Ödeme tarihi: ${formattedDate}.`,
+    }
+  }
+
   return {
     badge: 'Yaklaşan Ödeme',
     message: `Yaklaşan ödeme tarihi: ${formattedDate}.`,

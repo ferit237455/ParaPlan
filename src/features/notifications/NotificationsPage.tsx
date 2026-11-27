@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Bell, Check } from 'lucide-react'
+import { Bell, Check, CheckCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useAuth } from '@/features/auth/authContext'
@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import type { NotificationItem } from './api'
 import { getNotificationCopy } from './messages'
 import {
+  useMarkAllNotificationsRead,
   useMarkNotificationRead,
   useNotificationsList,
 } from './useNotifications'
@@ -26,7 +27,12 @@ export function NotificationsPage() {
     error,
   } = useNotificationsList(Boolean(user))
   const markRead = useMarkNotificationRead()
+  const markAllRead = useMarkAllNotificationsRead()
   const [filter, setFilter] = useState<NotificationFilter>('unread')
+  const [bulkStatus, setBulkStatus] = useState<{
+    type: 'success' | 'error'
+    message: string
+  } | null>(null)
 
   const unreadCount = useMemo(
     () => notifications.filter((item) => item.read_at === null).length,
@@ -48,6 +54,29 @@ export function NotificationsPage() {
     navigate(`/payments/${item.payment_id}/edit`)
   }
 
+  const handleMarkAllRead = () => {
+    if (markAllRead.isPending || unreadCount === 0) return
+    setBulkStatus(null)
+    markAllRead.mutate(undefined, {
+      onSuccess: (updatedCount) => {
+        setBulkStatus({
+          type: 'success',
+          message:
+            updatedCount > 0
+              ? `${updatedCount} bildirim okundu olarak işaretlendi.`
+              : 'Okunmamış bildirim bulunamadı.',
+        })
+      },
+      onError: () => {
+        setBulkStatus({
+          type: 'error',
+          message:
+            'Bildirimler okundu olarak işaretlenemedi. Lütfen tekrar deneyin.',
+        })
+      },
+    })
+  }
+
   return (
     <section className="space-y-6">
       <div className="space-y-1">
@@ -59,48 +88,80 @@ export function NotificationsPage() {
         </p>
       </div>
 
-      {/* Okunmamış / Tümü sekmeleri */}
-      <div
-        role="tablist"
-        aria-label="Bildirim filtresi"
-        className="flex flex-wrap gap-2"
-      >
-        {(
-          [
-            { value: 'unread', label: 'Okunmamış', count: unreadCount },
-            { value: 'all', label: 'Tümü', count: notifications.length },
-          ] as const
-        ).map((tab) => {
-          const isSelected = filter === tab.value
-          return (
-            <button
-              key={tab.value}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => setFilter(tab.value)}
-              className={cn(
-                'inline-flex h-10 items-center gap-1.5 rounded-xl px-3.5 text-sm font-medium transition-colors cursor-pointer',
-                isSelected
-                  ? 'bg-primary text-primary-foreground'
-                  : 'border border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground',
-              )}
-            >
-              <span>{tab.label}</span>
-              <span
+      {/* Okunmamış / Tümü sekmeleri ve toplu okundu aksiyonu */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="tablist"
+          aria-label="Bildirim filtresi"
+          className="flex flex-wrap gap-2"
+        >
+          {(
+            [
+              { value: 'unread', label: 'Okunmamış', count: unreadCount },
+              { value: 'all', label: 'Tümü', count: notifications.length },
+            ] as const
+          ).map((tab) => {
+            const isSelected = filter === tab.value
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setFilter(tab.value)}
                 className={cn(
-                  'rounded-full px-1.5 py-0.5 text-xs',
+                  'inline-flex h-10 items-center gap-1.5 rounded-xl px-3.5 text-sm font-medium transition-colors cursor-pointer',
                   isSelected
-                    ? 'bg-primary-foreground/20 text-primary-foreground'
-                    : 'bg-secondary text-secondary-foreground',
+                    ? 'bg-primary text-primary-foreground'
+                    : 'border border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground',
                 )}
               >
-                {tab.count}
-              </span>
-            </button>
-          )
-        })}
+                <span>{tab.label}</span>
+                <span
+                  className={cn(
+                    'rounded-full px-1.5 py-0.5 text-xs',
+                    isSelected
+                      ? 'bg-primary-foreground/20 text-primary-foreground'
+                      : 'bg-secondary text-secondary-foreground',
+                  )}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        {!isLoading && !error && unreadCount > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={markAllRead.isPending}
+            onClick={handleMarkAllRead}
+            className="h-10 w-full sm:w-auto"
+          >
+            <CheckCheck className="size-4" />
+            {markAllRead.isPending
+              ? 'İşaretleniyor…'
+              : 'Tümünü okundu işaretle'}
+          </Button>
+        )}
       </div>
+
+      {bulkStatus && (
+        <div
+          role={bulkStatus.type === 'error' ? 'alert' : 'status'}
+          className={cn(
+            'rounded-xl border px-4 py-3 text-sm',
+            bulkStatus.type === 'error'
+              ? 'border-destructive/25 bg-destructive/8 text-destructive'
+              : 'border-primary/25 bg-accent/40 text-foreground',
+          )}
+        >
+          {bulkStatus.message}
+        </div>
+      )}
 
       {isLoading && (
         <Card>
@@ -131,8 +192,8 @@ export function NotificationsPage() {
                 : 'Henüz bildiriminiz bulunmuyor'}
             </p>
             <p className="max-w-md text-sm text-muted-foreground">
-              Bitiş tarihi eklediğiniz aktif aboneliklerde 3 gün önce ve bitiş
-              gününde burada hatırlatma görürsünüz.
+              Yaklaşan ödemeleriniz ve bitiş tarihi olan abonelikleriniz için
+              burada hatırlatma görürsünüz.
             </p>
           </CardContent>
         </Card>
@@ -202,7 +263,7 @@ export function NotificationsPage() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          disabled={markRead.isPending}
+                          disabled={markRead.isPending || markAllRead.isPending}
                           onClick={(e) => {
                             e.stopPropagation()
                             markRead.mutate(item.id)

@@ -118,3 +118,10 @@ export async function markNotificationRead(
   })
   if (error) throw error
 }
+
+export async function markAllNotificationsRead(): Promise<number> {
+  const client = getClient()
+  const { data, error } = await client.rpc('mark_all_notifications_read')
+  if (error) throw error
+  return typeof data === 'number' ? data : 0
+}
