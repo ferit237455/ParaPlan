@@ -13,6 +13,7 @@ import { NotificationsPage } from '@/features/notifications/NotificationsPage'
 import { EditPaymentPage } from '@/features/payments/EditPaymentPage'
 import { NewPaymentPage } from '@/features/payments/NewPaymentPage'
 import { PaymentsPage } from '@/features/payments/PaymentsPage'
+import { SettingsPage } from '@/features/settings/SettingsPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 
 const queryClient = new QueryClient({
@@ -55,15 +56,7 @@ export default function App() {
                     />
                   }
                 />
-                <Route
-                  path="/settings"
-                  element={
-                    <PlaceholderPage
-                      title="Ayarlar"
-                      description="Profil ve uygulama ayarları."
-                    />
-                  }
-                />
+                <Route path="/settings" element={<SettingsPage />} />
               </Route>
             </Route>
 
