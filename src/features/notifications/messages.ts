@@ -26,26 +26,26 @@ export function getNotificationCopy(
     const remaining = diffIsoDays(todayIso, dueDate)
     if (remaining === 1) {
       return {
-        badge: 'Bitiş Yaklaşıyor',
-        message: `Aboneliğiniz yarın (${formattedDate}) sona eriyor. Yenilenmeden önce kontrol etmeyi unutmayın.`,
+        badge: 'Bitiş Tarihi Yaklaşıyor',
+        message: `Belirlediğiniz bitiş tarihi yarın (${formattedDate}). İptal ettiyseniz ödemeyi pasife alabilirsiniz.`,
       }
     }
     if (remaining > 1) {
       return {
-        badge: 'Bitiş Yaklaşıyor',
-        message: `Aboneliğinizin bitiş tarihine ${remaining} gün kaldı (${formattedDate}). Yenilenmeden önce kontrol etmeyi unutmayın.`,
+        badge: 'Bitiş Tarihi Yaklaşıyor',
+        message: `Belirlediğiniz bitiş tarihine ${remaining} gün kaldı (${formattedDate}). Aboneliğinizi kontrol etmeyi unutmayın.`,
       }
     }
     if (remaining === 0) {
       return {
-        badge: 'Bitiş Yaklaşıyor',
-        message: `Aboneliğiniz bugün (${formattedDate}) sona eriyor. Aboneliğinizi kontrol etmeyi unutmayın.`,
+        badge: 'Bitiş Tarihi Bugün',
+        message: `Belirlediğiniz bitiş tarihi bugün (${formattedDate}). İptal ettiyseniz ödemeyi pasife alabilirsiniz.`,
       }
     }
     const pastDays = Math.abs(remaining)
     return {
-      badge: 'Süre Doldu',
-      message: `Aboneliğinizin bitiş tarihi ${pastDays} gün önceydi (${formattedDate}). Aboneliğinizi kontrol etmeyi unutmayın.`,
+      badge: 'Bitiş Tarihi Geçti',
+      message: `Belirlediğiniz bitiş tarihi ${pastDays} gün önceydi (${formattedDate}). Aboneliği iptal ettiyseniz pasife alabilirsiniz.`,
     }
   }
 
@@ -53,13 +53,13 @@ export function getNotificationCopy(
     const pastDays = diffIsoDays(dueDate, todayIso)
     if (pastDays <= 0) {
       return {
-        badge: 'Bugün Sona Eriyor',
-        message: `Aboneliğiniz bugün sona eriyor (${formattedDate}). Aboneliğinizi kontrol etmeyi unutmayın.`,
+        badge: 'Bitiş Tarihi Bugün',
+        message: `Belirlediğiniz bitiş tarihi bugün (${formattedDate}). İptal ettiyseniz ödemeyi pasife alabilirsiniz.`,
       }
     }
     return {
       badge: 'Bitiş Tarihi Geçti',
-      message: `Aboneliğinizin bitiş tarihi ${pastDays} gün önceydi (${formattedDate}). Aboneliğinizi kontrol etmeyi unutmayın.`,
+      message: `Belirlediğiniz bitiş tarihi ${pastDays} gün önceydi (${formattedDate}). Aboneliği iptal ettiyseniz pasife alabilirsiniz.`,
     }
   }
 

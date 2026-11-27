@@ -25,6 +25,8 @@ const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/
 export function createPaymentSchema(existingStartDate?: string) {
   return z
     .object({
+      workspace_id: z.string().min(1, 'Çalışma alanı seçimi zorunludur.'),
+      assigned_to: z.string(),
       name: z
         .string()
         .trim()

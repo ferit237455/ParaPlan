@@ -4,6 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import type { WorkspaceSummary } from '@/features/auth/useWorkspaceBootstrap'
+import type { HouseholdMemberItem } from '@/features/household/api'
 import { cn } from '@/lib/utils'
 import {
   formatDateTR,
@@ -16,6 +18,12 @@ interface PaymentFormProps {
   mode: 'create' | 'edit'
   defaultValues: PaymentFormValues
   existingStartDate?: string
+  workspaces?: WorkspaceSummary[]
+  readOnlyWorkspace?: { label: string; isHousehold: boolean }
+  isHouseholdWorkspace?: boolean
+  householdMembers?: HouseholdMemberItem[]
+  membersLoading?: boolean
+  onWorkspaceChange?: (workspaceId: string) => void
   submitLabel: string
   isSubmitting: boolean
   serverError: string | null
@@ -30,6 +38,12 @@ export function PaymentForm({
   mode,
   defaultValues,
   existingStartDate,
+  workspaces = [],
+  readOnlyWorkspace,
+  isHouseholdWorkspace = false,
+  householdMembers = [],
+  membersLoading = false,
+  onWorkspaceChange,
   submitLabel,
   isSubmitting,
   serverError,
@@ -53,6 +67,14 @@ export function PaymentForm({
   })
 
   const isActive = watch('is_active')
+  const personalWorkspace = useMemo(
+    () => workspaces.find((w) => w.type === 'personal') ?? null,
+    [workspaces],
+  )
+  const householdWorkspaces = useMemo(
+    () => workspaces.filter((w) => w.type === 'household'),
+    [workspaces],
+  )
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
@@ -62,6 +84,92 @@ export function PaymentForm({
           className="rounded-lg border border-destructive/25 bg-destructive/8 px-3.5 py-2.5 text-sm text-destructive"
         >
           {serverError}
+        </div>
+      )}
+
+      {/* Çalışma alanı: oluşturmada seçilebilir, düzenlemede salt okunur */}
+      {mode === 'create' ? (
+        <div className="space-y-1.5">
+          <Label htmlFor="payment-workspace">Çalışma Alanı</Label>
+          <select
+            id="payment-workspace"
+            className={selectClassName}
+            aria-invalid={Boolean(errors.workspace_id)}
+            {...register('workspace_id', {
+              onChange: (e) => {
+                setValue('assigned_to', '')
+                onWorkspaceChange?.(e.target.value)
+              },
+            })}
+          >
+            {personalWorkspace && (
+              <option value={personalWorkspace.id}>Kişisel Alan</option>
+            )}
+            {householdWorkspaces.length > 0 && (
+              <optgroup label="Hanelerim">
+                {householdWorkspaces.map((ws) => (
+                  <option key={ws.id} value={ws.id}>
+                    Hane: {ws.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+          <p className="text-xs text-muted-foreground">
+            Her ödeme yalnızca seçilen çalışma alanına kaydedilir; sonradan
+            değiştirilemez.
+          </p>
+          {errors.workspace_id && (
+            <p className="text-xs text-destructive">
+              {errors.workspace_id.message}
+            </p>
+          )}
+        </div>
+      ) : (
+        readOnlyWorkspace && (
+          <div className="space-y-1.5">
+            <Label>Çalışma Alanı</Label>
+            <div
+              data-testid="readonly-payment-workspace"
+              className="flex min-h-11 items-center justify-between gap-2 rounded-lg border border-border bg-secondary/50 px-3.5 py-2 text-sm text-foreground"
+            >
+              <span className="truncate font-medium">
+                {readOnlyWorkspace.label}
+              </span>
+              <span className="shrink-0 rounded-full bg-card px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                {readOnlyWorkspace.isHousehold ? 'Ortak Hane' : 'Kişisel'}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Ödemenin çalışma alanı oluşturulduktan sonra değiştirilemez.
+            </p>
+          </div>
+        )
+      )}
+
+      {/* Hane ödemelerinde isteğe bağlı sorumlu üye (bildirim/takip ataması) */}
+      {isHouseholdWorkspace && (
+        <div className="space-y-1.5">
+          <Label htmlFor="payment-assigned-to">
+            Sorumlu Üye (isteğe bağlı)
+          </Label>
+          <select
+            id="payment-assigned-to"
+            className={selectClassName}
+            disabled={membersLoading}
+            {...register('assigned_to')}
+          >
+            <option value="">Ortak (Tüm hane üyeleri bildirim alır)</option>
+            {householdMembers.map((member) => (
+              <option key={member.user_id} value={member.user_id}>
+                {member.full_name}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-muted-foreground">
+            Yalnızca bildirim ve takip sorumluluğunu belirler; kişi başı borç
+            veya gider paylaşımı değildir.
+          </p>
         </div>
       )}
 

@@ -225,13 +225,39 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "get_workspace_dashboard":
+            "close_household":
+{ Args: { "p_workspace_id": string }; Returns: undefined
+                           },
+"create_household":
+{ Args: { "p_name": string }; Returns: Json
+                           },
+"disable_join_code":
+{ Args: { "p_workspace_id": string }; Returns: undefined
+                           },
+"get_household_detail":
+{ Args: { "p_workspace_id": string }; Returns: Json
+                           },
+"get_join_code":
+{ Args: { "p_workspace_id": string }; Returns: string
+                           },
+"get_my_households":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active_payment_count": number,"created_at": string,"id": string,"member_count": number,"monthly_total": string,"my_role": string,"name": string,"owner_id": string
+            }[]
+                           },
+"get_workspace_dashboard":
 { Args: { "p_workspace_id": string }; Returns: Json
                            },
 "get_workspace_payments":
 { Args: { "p_workspace_id": string }; Returns: {
-              "amount": string,"assigned_to": string,"category": string,"created_at": string,"created_by": string,"effective_next_due_date": string,"end_date": string,"frequency": string,"id": string,"is_active": boolean,"is_expired": boolean,"monthly_equivalent": string,"name": string,"next_due_date": string,"notes": string,"start_date": string,"updated_at": string,"workspace_id": string
+              "amount": string,"assigned_to": string,"category": string,"created_at": string,"created_by": string,"effective_next_due_date": string,"end_date": string,"frequency": string,"id": string,"is_active": boolean,"monthly_equivalent": string,"name": string,"next_due_date": string,"notes": string,"start_date": string,"updated_at": string,"workspace_id": string
             }[]
+                           },
+"join_household_by_code":
+{ Args: { "p_code": string }; Returns: Json
+                           },
+"leave_household":
+{ Args: { "p_workspace_id": string }; Returns: undefined
                            },
 "mark_all_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -239,8 +265,20 @@ isOneToOne: false
 "mark_notification_read":
 { Args: { "p_notification_id": string }; Returns: undefined
                            },
+"regenerate_join_code":
+{ Args: { "p_workspace_id": string }; Returns: string
+                           },
+"remove_member":
+{ Args: { "p_target_user_id": string,"p_workspace_id": string }; Returns: undefined
+                           },
+"set_member_role":
+{ Args: { "p_role": string,"p_target_user_id": string,"p_workspace_id": string }; Returns: undefined
+                           },
 "sync_my_notifications":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"transfer_ownership":
+{ Args: { "p_new_owner_id": string,"p_workspace_id": string }; Returns: undefined
                            }
           }
           Enums: {

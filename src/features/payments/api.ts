@@ -11,6 +11,7 @@ export type RecurringPaymentRecord =
 
 export interface CreatePaymentInput {
   workspace_id: string
+  assigned_to?: string | null
   name: string
   amount: string
   category: PaymentCategory
@@ -22,6 +23,7 @@ export interface CreatePaymentInput {
 
 export interface UpdatePaymentInput {
   id: string
+  assigned_to?: string | null
   name: string
   amount: string
   category: PaymentCategory
@@ -76,6 +78,7 @@ export async function createPayment(
     .from('recurring_payments')
     .insert({
       workspace_id: input.workspace_id,
+      assigned_to: input.assigned_to || null,
       name: input.name.trim(),
       amount: normalizedAmount as unknown as number,
       category: input.category,
@@ -103,6 +106,7 @@ export async function updatePayment(
   const { data, error } = await client
     .from('recurring_payments')
     .update({
+      assigned_to: input.assigned_to || null,
       name: input.name.trim(),
       amount: normalizedAmount as unknown as number,
       category: input.category,

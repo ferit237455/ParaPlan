@@ -3,7 +3,9 @@ import { Link } from 'react-router'
 import { CalendarClock, Pause, Pencil, Play, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { useAuth } from '@/features/auth/authContext'
 import { useWorkspaceBootstrap } from '@/features/auth/useWorkspaceBootstrap'
+import { useHouseholdDetail } from '@/features/household/useHouseholds'
 import { formatTRY, isZeroAmount } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import type { WorkspacePaymentRow } from './api'
@@ -14,39 +16,48 @@ import {
 } from './constants'
 import { useTogglePaymentActive, useWorkspacePayments } from './usePayments'
 
-type PaymentFilter = 'active' | 'paused' | 'expired' | 'all'
+type PaymentFilter = 'active' | 'paused' | 'all'
 
 const FILTER_OPTIONS: { value: PaymentFilter; label: string }[] = [
   { value: 'active', label: 'Aktif' },
   { value: 'paused', label: 'Pasif' },
-  { value: 'expired', label: 'Süresi Doldu' },
   { value: 'all', label: 'Tümü' },
 ]
 
-function getPaymentStatus(row: WorkspacePaymentRow): 'active' | 'paused' | 'expired' {
-  if (!row.is_active) return 'paused'
-  if (row.is_expired) return 'expired'
-  return 'active'
+function getPaymentStatus(row: WorkspacePaymentRow): 'active' | 'paused' {
+  return row.is_active ? 'active' : 'paused'
 }
 
 export function PaymentsPage() {
+  const { user } = useAuth()
   const { activeWorkspace } = useWorkspaceBootstrap()
   const workspaceId = activeWorkspace?.id ?? null
+  const isHousehold = activeWorkspace?.type === 'household'
+  const { data: householdDetail } = useHouseholdDetail(
+    isHousehold && workspaceId ? workspaceId : undefined,
+  )
   const { data: payments = [], isLoading, error } = useWorkspacePayments(workspaceId)
   const toggleActive = useTogglePaymentActive(workspaceId)
   const [filter, setFilter] = useState<PaymentFilter>('active')
 
+  const memberNameMap = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const m of householdDetail?.members ?? []) {
+      map.set(m.user_id, m.full_name)
+    }
+    return map
+  }, [householdDetail?.members])
+
+  const myHouseholdRole = householdDetail?.my_role ?? null
+
   const counts = useMemo(() => {
     let active = 0
     let paused = 0
-    let expired = 0
     for (const row of payments) {
-      const status = getPaymentStatus(row)
-      if (status === 'active') active += 1
-      else if (status === 'paused') paused += 1
-      else expired += 1
+      if (row.is_active) active += 1
+      else paused += 1
     }
-    return { active, paused, expired, all: payments.length }
+    return { active, paused, all: payments.length }
   }, [payments])
 
   const filtered = useMemo(() => {
@@ -163,6 +174,16 @@ export function PaymentsPage() {
             const isFree = isZeroAmount(item.amount)
             const categoryLabel = CATEGORY_LABELS[item.category] ?? item.category
             const frequencyLabel = FREQUENCY_LABELS[item.frequency] ?? item.frequency
+            const canManage =
+              !isHousehold ||
+              item.created_by === user?.id ||
+              myHouseholdRole === 'owner' ||
+              myHouseholdRole === 'admin'
+            const assigneeLabel = isHousehold
+              ? item.assigned_to
+                ? (memberNameMap.get(item.assigned_to) ?? 'Hane Üyesi')
+                : 'Ortak'
+              : null
 
             return (
               <Card
@@ -182,6 +203,11 @@ export function PaymentsPage() {
                         <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
                           {categoryLabel}
                         </span>
+                        {assigneeLabel && (
+                          <span className="rounded-full bg-accent/60 px-2.5 py-0.5 text-xs font-medium text-accent-foreground">
+                            Sorumlu: {assigneeLabel}
+                          </span>
+                        )}
                         {isFree && (
                           <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-foreground">
                             Ücretsiz
@@ -190,11 +216,6 @@ export function PaymentsPage() {
                         {status === 'paused' && (
                           <span className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                             Pasif
-                          </span>
-                        )}
-                        {status === 'expired' && (
-                          <span className="rounded-full border border-destructive/25 bg-destructive/8 px-2.5 py-0.5 text-xs font-medium text-destructive">
-                            Süresi Doldu
                           </span>
                         )}
                       </div>
@@ -209,24 +230,8 @@ export function PaymentsPage() {
                           </span>
                         )}
 
-                        {status === 'active' &&
-                          !item.effective_next_due_date &&
-                          item.end_date && (
-                            <span className="inline-flex items-center gap-1 text-foreground/80">
-                              <CalendarClock className="size-3.5 shrink-0" />
-                              Sonraki yenileme yok — {formatDateTR(item.end_date)}{' '}
-                              tarihinde sona eriyor
-                            </span>
-                          )}
-
-                        {status === 'active' &&
-                          item.effective_next_due_date &&
-                          item.end_date && (
-                            <span>Bitiş: {formatDateTR(item.end_date)}</span>
-                          )}
-
-                        {status === 'expired' && item.end_date && (
-                          <span>Sona erdi: {formatDateTR(item.end_date)}</span>
+                        {item.end_date && (
+                          <span>Bitiş: {formatDateTR(item.end_date)}</span>
                         )}
                       </div>
 
@@ -250,37 +255,45 @@ export function PaymentsPage() {
                       </div>
 
                       <div className="flex shrink-0 items-center gap-1.5">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          disabled={toggleActive.isPending}
-                          aria-label={
-                            item.is_active ? 'Pasife al' : 'Aktifleştir'
-                          }
-                          title={item.is_active ? 'Pasife al' : 'Aktifleştir'}
-                          onClick={() =>
-                            toggleActive.mutate({
-                              id: item.id,
-                              isActive: !item.is_active,
-                            })
-                          }
-                        >
-                          {item.is_active ? (
-                            <Pause className="size-4" />
-                          ) : (
-                            <Play className="size-4" />
-                          )}
-                        </Button>
+                        {canManage ? (
+                          <>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon"
+                              disabled={toggleActive.isPending}
+                              aria-label={
+                                item.is_active ? 'Pasife al' : 'Aktifleştir'
+                              }
+                              title={item.is_active ? 'Pasife al' : 'Aktifleştir'}
+                              onClick={() =>
+                                toggleActive.mutate({
+                                  id: item.id,
+                                  isActive: !item.is_active,
+                                })
+                              }
+                            >
+                              {item.is_active ? (
+                                <Pause className="size-4" />
+                              ) : (
+                                <Play className="size-4" />
+                              )}
+                            </Button>
 
-                        <Link
-                          to={`/payments/${item.id}/edit`}
-                          aria-label={`${item.name} düzenle`}
-                        >
-                          <Button type="button" variant="outline" size="icon">
-                            <Pencil className="size-4" />
-                          </Button>
-                        </Link>
+                            <Link
+                              to={`/payments/${item.id}/edit`}
+                              aria-label={`${item.name} düzenle`}
+                            >
+                              <Button type="button" variant="outline" size="icon">
+                                <Pencil className="size-4" />
+                              </Button>
+                            </Link>
+                          </>
+                        ) : (
+                          <span className="rounded-full border border-border bg-secondary/50 px-2.5 py-1 text-xs text-muted-foreground">
+                            Görüntüleme
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>

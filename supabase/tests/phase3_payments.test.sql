@@ -81,13 +81,13 @@ SELECT is(
 );
 SELECT is(
   private.compute_next_due_date('2026-11-01'::date, 'monthly', '2026-11-28'::date, '2026-11-26'::date),
-  NULL::date,
-  'Durum B: Bitiş geçmemiş ama sonraki yenileme bitiş sonrası → NULL'
+  '2026-12-01'::date,
+  'Bitiş tarihi girilmiş olsa da sonraki yenileme tarihi normal sıklığa göre hesaplanır'
 );
 SELECT is(
   private.compute_next_due_date('2026-11-01'::date, 'monthly', '2026-11-20'::date, '2026-11-26'::date),
-  NULL::date,
-  'Durum A: Bitiş gerçekten geçmiş → NULL'
+  '2026-12-01'::date,
+  'Bitiş tarihi geçmiş olsa da aktif ödemenin sonraki yenileme tarihi hesaplanmaya devam eder'
 );
 
 -- -----------------------------------------------------------------------------
@@ -180,39 +180,39 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
 SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 
--- active_count = 10 (7 ücretli + 2 ücretsiz 0 TL + 1 Durum B; Durum A ve pasif hariç)
+-- active_count = 11 (7 ücretli + 2 ücretsiz 0 TL + Geçici Paket + Eski Abonelik; yalnızca pasif hariç)
 SELECT is(
   (SELECT (public.get_workspace_dashboard(id) ->> 'active_count')::int
      FROM public.workspaces WHERE owner_id = '11111111-1111-1111-1111-111111111111' AND type = 'personal'),
-  10,
-  'active_count: 0 TL ve Durum B dahil, süresi dolmuş (Durum A) ve pasif hariç = 10'
+  11,
+  'active_count: end_date geçmiş olsa da aktif ödemeler dahil, yalnızca pasif hariç = 11'
 );
 
--- monthly_total = 2300.30 + 50.00 (Durum B) = 2350.30 (0.10 + 0.20 kuruş hatasız!)
+-- monthly_total = 2300.30 + 50.00 + 500.00 = 2850.30 (0.10 + 0.20 kuruş hatasız!)
 SELECT is(
   (SELECT public.get_workspace_dashboard(id) ->> 'monthly_total'
      FROM public.workspaces WHERE owner_id = '11111111-1111-1111-1111-111111111111' AND type = 'personal'),
-  '2350.30',
-  'monthly_total kuruş hassasiyetiyle 2350.30 (Durum B dahil, Durum A hariç)'
+  '2850.30',
+  'monthly_total kuruş hassasiyetiyle 2850.30 (end_date geçmiş aktif dahil, pasif hariç)'
 );
 
--- yearly_total = round(sum(monthly_eq) * 12, 2) = 2350.30 * 12 = 28203.60
+-- yearly_total = round(sum(monthly_eq) * 12, 2) = 2850.30 * 12 = 34203.60
 SELECT is(
   (SELECT public.get_workspace_dashboard(id) ->> 'yearly_total'
      FROM public.workspaces WHERE owner_id = '11111111-1111-1111-1111-111111111111' AND type = 'personal'),
-  '28203.60',
-  'yearly_total = round(sum(monthly_eq) * 12, 2) = 28203.60'
+  '34203.60',
+  'yearly_total = round(sum(monthly_eq) * 12, 2) = 34203.60'
 );
 
--- by_payment: ilk 5 + "Diğer ödemeler" = toplam 6 dilim; 0 TL ödemeler grafik dışı!
+-- by_payment: ilk 5 (1000, 600, 500, 400, 200) + "Diğer ödemeler" = toplam 6 dilim; 0 TL ödemeler grafik dışı!
 SELECT is(
   (SELECT jsonb_array_length(public.get_workspace_dashboard(id) -> 'by_payment')
      FROM public.workspaces WHERE owner_id = '11111111-1111-1111-1111-111111111111' AND type = 'personal'),
   6,
-  'by_payment: 8 ücretli ödemeden ilk 5 + Diğer ödemeler = 6 dilim (0 TL hariç)'
+  'by_payment: 9 ücretli ödemeden ilk 5 + Diğer ödemeler = 6 dilim (0 TL hariç)'
 );
 
--- "Diğer ödemeler" toplamı: 50.00 + 0.10 + 0.20 = 50.30
+-- "Diğer ödemeler" toplamı: 100.00 (Sigorta) + 50.00 (Geçici Paket) + 0.10 + 0.20 = 150.30
 SELECT is(
   (SELECT elem ->> 'monthly_total'
      FROM public.workspaces w,
@@ -220,24 +220,22 @@ SELECT is(
     WHERE w.owner_id = '11111111-1111-1111-1111-111111111111'
       AND w.type = 'personal'
       AND (elem ->> 'is_other')::boolean = true),
-  '50.30',
-  'by_payment Diğer ödemeler dilimi toplamı 50.30'
+  '150.30',
+  'by_payment Diğer ödemeler dilimi toplamı 150.30'
 );
 
--- Durum B (Geçici Paket) is_expired = false, Durum A (Eski Abonelik) is_expired = true
-SELECT is(
-  (SELECT is_expired FROM public.get_workspace_payments(
+-- end_date geçmiş olsa da Geçici Paket ve Eski Abonelik aktif kalır ve efektif yenileme tarihleri hesaplanır
+SELECT ok(
+  (SELECT is_active AND effective_next_due_date IS NOT NULL FROM public.get_workspace_payments(
      (SELECT id FROM public.workspaces WHERE owner_id = '11111111-1111-1111-1111-111111111111' AND type = 'personal')
    ) WHERE name = 'Geçici Paket'),
-  false,
-  'Durum B (Geçici Paket) süresi dolmuş (is_expired) olarak işaretlenmez'
+  'Geçici Paket aktif kalır ve sonraki yenileme tarihi hesaplanır'
 );
-SELECT is(
-  (SELECT is_expired FROM public.get_workspace_payments(
+SELECT ok(
+  (SELECT is_active AND effective_next_due_date IS NOT NULL FROM public.get_workspace_payments(
      (SELECT id FROM public.workspaces WHERE owner_id = '11111111-1111-1111-1111-111111111111' AND type = 'personal')
    ) WHERE name = 'Eski Abonelik'),
-  true,
-  'Durum A (Eski Abonelik) süresi dolmuş (is_expired = true) olarak işaretlenir'
+  'Eski Abonelik end_date geçmiş olsa da aktif kalır ve sonraki yenileme tarihi hesaplanır'
 );
 
 -- -----------------------------------------------------------------------------

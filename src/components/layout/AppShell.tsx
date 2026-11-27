@@ -1,8 +1,9 @@
-import { useState, type ComponentType } from 'react'
+import { useMemo, useState, type ComponentType } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import {
   Bell,
   Calendar,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CreditCard,
@@ -15,11 +16,13 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/authContext'
 import { useWorkspaceBootstrap } from '@/features/auth/useWorkspaceBootstrap'
 import { useNotificationSync } from '@/features/notifications/useNotifications'
 import { cn } from '@/lib/utils'
+import { useWorkspaceStore } from '@/stores/workspaceStore'
 
 interface NavItem {
   to: string
@@ -47,9 +50,20 @@ export function AppShell() {
   const [signingOut, setSigningOut] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { user, signOut } = useAuth()
-  const { activeWorkspace } = useWorkspaceBootstrap()
+  const { workspaces, activeWorkspace } = useWorkspaceBootstrap()
+  const setActiveWorkspace = useWorkspaceStore((s) => s.setActiveWorkspace)
   const { data: unreadCount = 0 } = useNotificationSync(Boolean(user))
+
+  const personalWorkspace = useMemo(
+    () => workspaces.find((w) => w.type === 'personal') ?? null,
+    [workspaces],
+  )
+  const householdWorkspaces = useMemo(
+    () => workspaces.filter((w) => w.type === 'household'),
+    [workspaces],
+  )
 
   const isSecondaryActive = secondaryNavItems.some((item) =>
     location.pathname.startsWith(item.to),
@@ -58,6 +72,8 @@ export function AppShell() {
   const handleSignOut = async () => {
     setSigningOut(true)
     setMoreOpen(false)
+    setActiveWorkspace(null)
+    queryClient.clear()
     await signOut()
     navigate('/auth/login', { replace: true })
   }
@@ -164,9 +180,42 @@ export function AppShell() {
                 </span>
                 <span className="text-base">Cüzdanım</span>
               </Link>
-              <span className="truncate rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-                {activeWorkspace?.name ?? 'Kişisel Alan'}
-              </span>
+              {workspaces.length > 1 && activeWorkspace ? (
+                <div className="relative flex min-w-0 items-center">
+                  <select
+                    aria-label="Aktif çalışma alanı"
+                    data-testid="workspace-switcher"
+                    value={activeWorkspace.id}
+                    onChange={(e) => setActiveWorkspace(e.target.value)}
+                    className="h-9 max-w-[175px] appearance-none truncate rounded-full border border-border bg-secondary pl-3 pr-7 text-xs font-medium text-secondary-foreground transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 cursor-pointer sm:max-w-[260px]"
+                  >
+                    {personalWorkspace && (
+                      <option value={personalWorkspace.id}>
+                        Kişisel Alan
+                      </option>
+                    )}
+                    {householdWorkspaces.length > 0 && (
+                      <optgroup label="Hanelerim">
+                        {householdWorkspaces.map((ws) => (
+                          <option key={ws.id} value={ws.id}>
+                            Hane: {ws.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-2.5 size-3.5 text-muted-foreground"
+                  />
+                </div>
+              ) : (
+                <span className="truncate rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
+                  {activeWorkspace?.type === 'personal'
+                    ? 'Kişisel Alan'
+                    : (activeWorkspace?.name ?? 'Kişisel Alan')}
+                </span>
+              )}
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">

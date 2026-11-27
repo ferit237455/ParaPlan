@@ -26,18 +26,21 @@ export function usePayment(paymentId: string | undefined) {
   })
 }
 
-export function useCreatePayment(workspaceId: string | null) {
+export function useCreatePayment() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: Omit<CreatePaymentInput, 'workspace_id'>) => {
-      if (!workspaceId) {
-        throw new Error('Aktif çalışma alanı bulunamadı.')
-      }
-      return createPayment({ ...input, workspace_id: workspaceId })
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] })
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId] })
+    mutationFn: (input: CreatePaymentInput) => createPayment(input),
+    onSuccess: (created) => {
+      queryClient.invalidateQueries({
+        queryKey: ['payments', created.workspace_id],
+      })
+      queryClient.invalidateQueries({
+        queryKey: ['dashboard', created.workspace_id],
+      })
+      queryClient.invalidateQueries({
+        queryKey: ['household', created.workspace_id],
+      })
+      queryClient.invalidateQueries({ queryKey: ['households'] })
       queryClient.invalidateQueries({ queryKey: ['notifications'] })
     },
   })
@@ -48,9 +51,12 @@ export function useUpdatePayment(workspaceId: string | null) {
   return useMutation({
     mutationFn: (input: UpdatePaymentInput) => updatePayment(input),
     onSuccess: (updated) => {
-      queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] })
+      const targetWs = updated.workspace_id ?? workspaceId
+      queryClient.invalidateQueries({ queryKey: ['payments', targetWs] })
       queryClient.invalidateQueries({ queryKey: ['payment', updated.id] })
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard', targetWs] })
+      queryClient.invalidateQueries({ queryKey: ['household', targetWs] })
+      queryClient.invalidateQueries({ queryKey: ['households'] })
       queryClient.invalidateQueries({ queryKey: ['notifications'] })
     },
   })
@@ -62,9 +68,12 @@ export function useTogglePaymentActive(workspaceId: string | null) {
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
       togglePaymentActive(id, isActive),
     onSuccess: (updated) => {
-      queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] })
+      const targetWs = updated.workspace_id ?? workspaceId
+      queryClient.invalidateQueries({ queryKey: ['payments', targetWs] })
       queryClient.invalidateQueries({ queryKey: ['payment', updated.id] })
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard', targetWs] })
+      queryClient.invalidateQueries({ queryKey: ['household', targetWs] })
+      queryClient.invalidateQueries({ queryKey: ['households'] })
       queryClient.invalidateQueries({ queryKey: ['notifications'] })
     },
   })
@@ -78,6 +87,8 @@ export function useDeletePayment(workspaceId: string | null) {
       queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] })
       queryClient.removeQueries({ queryKey: ['payment', paymentId] })
       queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId] })
+      queryClient.invalidateQueries({ queryKey: ['household', workspaceId] })
+      queryClient.invalidateQueries({ queryKey: ['households'] })
       queryClient.invalidateQueries({ queryKey: ['notifications'] })
     },
   })

@@ -6,6 +6,8 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { ProtectedRoute, PublicOnlyRoute } from '@/features/auth/RouteGuards'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { HouseholdDetailPage } from '@/features/household/HouseholdDetailPage'
+import { HouseholdsPage } from '@/features/household/HouseholdsPage'
 import { NotificationsPage } from '@/features/notifications/NotificationsPage'
 import { EditPaymentPage } from '@/features/payments/EditPaymentPage'
 import { NewPaymentPage } from '@/features/payments/NewPaymentPage'
@@ -48,15 +50,8 @@ export default function App() {
                     />
                   }
                 />
-                <Route
-                  path="/household"
-                  element={
-                    <PlaceholderPage
-                      title="Haneler"
-                      description="İsteğe bağlı ortak hane oluşturma, katılım ve yönetim."
-                    />
-                  }
-                />
+                <Route path="/household" element={<HouseholdsPage />} />
+                <Route path="/household/:id" element={<HouseholdDetailPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route
                   path="/savings"
