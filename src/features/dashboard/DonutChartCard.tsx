@@ -24,14 +24,14 @@ interface DonutChartCardProps {
   emptyMessage: string
 }
 
-// Yeşil-krem fintech paletine uyumlu, sakin ve yüksek kontrastlı 6 renk
+// Açık ve koyu temaya CSS değişkenleriyle otomatik uyumlu 6 renkli grafik paleti
 const CHART_PALETTE = [
-  '#14532d', // derin orman yeşili
-  '#2f7d4f', // zümrüt yeşili
-  '#5fa378', // adaçayı yeşili
-  '#94b99d', // açık adaçayı
-  '#b69154', // sıcak kehribar-kum
-  '#7c8a7e', // taş grisi (Diğer / 6. dilim)
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)',
+  'var(--chart-6)',
 ]
 
 const RADIUS = 68

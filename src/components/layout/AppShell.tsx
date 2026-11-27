@@ -10,7 +10,6 @@ import {
   Home,
   LogOut,
   MoreHorizontal,
-  PiggyBank,
   Settings,
   Users,
   Wallet,
@@ -38,7 +37,6 @@ const primaryNavItems: NavItem[] = [
 ]
 
 const secondaryNavItems: NavItem[] = [
-  { to: '/savings', label: 'Tasarruf', icon: PiggyBank },
   { to: '/settings', label: 'Ayarlar', icon: Settings },
 ]
 
@@ -296,10 +294,10 @@ export function AppShell() {
         </div>
       </nav>
 
-      {/* Mobil "Daha Fazla" menüsü: Tasarruf, Ayarlar ve Çıkış Yap */}
+      {/* Mobil "Daha Fazla" menüsü: Ayarlar ve Çıkış Yap */}
       {moreOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end bg-black/35 lg:hidden"
+          className="fixed inset-0 z-50 flex items-end bg-black/35 dark:bg-black/60 lg:hidden"
           onClick={() => setMoreOpen(false)}
         >
           <div

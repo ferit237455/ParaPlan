@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { KeyRound, LogOut, Mail, User } from 'lucide-react'
+import { KeyRound, LogOut, Mail, Moon, Sun, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -15,6 +15,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/features/auth/authContext'
 import { formatDateTR } from '@/features/payments/constants'
+import { applyTheme, getStoredTheme, type ThemeMode } from '@/lib/theme'
+import { cn } from '@/lib/utils'
 import {
   changePasswordSchema,
   profileNameSchema,
@@ -50,6 +52,12 @@ export function SettingsPage() {
     message: string
   } | null>(null)
   const [signingOut, setSigningOut] = useState(false)
+  const [theme, setTheme] = useState<ThemeMode>(() => getStoredTheme())
+
+  const handleSelectTheme = (nextTheme: ThemeMode) => {
+    setTheme(nextTheme)
+    applyTheme(nextTheme)
+  }
 
   const profileForm = useForm<ProfileNameFormValues>({
     resolver: zodResolver(profileNameSchema),
@@ -265,7 +273,88 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* 3. Şifre Değiştir */}
+      {/* 3. Görünüm (Açık / Koyu Tema) */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            {theme === 'dark' ? (
+              <Moon className="size-4 text-primary" />
+            ) : (
+              <Sun className="size-4 text-primary" />
+            )}
+            <CardTitle className="text-base sm:text-lg">Görünüm</CardTitle>
+          </div>
+          <CardDescription>
+            Uygulamanın açık veya koyu tema görünümünü seçin.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div
+            role="radiogroup"
+            aria-label="Tema seçimi"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            {(
+              [
+                {
+                  value: 'light',
+                  label: 'Açık Tema',
+                  description: 'Yeşil ve krem ferah görünüm',
+                  icon: Sun,
+                  testId: 'theme-light',
+                },
+                {
+                  value: 'dark',
+                  label: 'Koyu Tema',
+                  description: 'Koyu yeşil-antrasit görünüm',
+                  icon: Moon,
+                  testId: 'theme-dark',
+                },
+              ] as const
+            ).map((opt) => {
+              const Icon = opt.icon
+              const isSelected = theme === opt.value
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  data-testid={opt.testId}
+                  onClick={() => handleSelectTheme(opt.value)}
+                  className={cn(
+                    'flex min-h-16 items-center gap-3 rounded-xl border p-3.5 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    isSelected
+                      ? 'border-primary bg-accent/55 text-foreground'
+                      : 'border-border bg-background/60 text-muted-foreground hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex size-10 shrink-0 items-center justify-center rounded-xl',
+                      isSelected
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-secondary text-secondary-foreground',
+                    )}
+                  >
+                    <Icon className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">
+                      {opt.label}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {opt.description}
+                    </p>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* 4. Şifre Değiştir */}
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">

@@ -14,7 +14,6 @@ import { EditPaymentPage } from '@/features/payments/EditPaymentPage'
 import { NewPaymentPage } from '@/features/payments/NewPaymentPage'
 import { PaymentsPage } from '@/features/payments/PaymentsPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
-import { PlaceholderPage } from '@/pages/PlaceholderPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -47,15 +46,6 @@ export default function App() {
                 <Route path="/household" element={<HouseholdsPage />} />
                 <Route path="/household/:id" element={<HouseholdDetailPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
-                <Route
-                  path="/savings"
-                  element={
-                    <PlaceholderPage
-                      title="Tasarruf"
-                      description="Kural tabanlı tasarruf önerileri."
-                    />
-                  }
-                />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
             </Route>

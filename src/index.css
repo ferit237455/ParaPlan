@@ -30,6 +30,7 @@
 }
 
 :root {
+  color-scheme: light;
   /* Yeşil ve krem — modern, sade fintech paleti */
   --background: oklch(0.982 0.008 88);
   --foreground: oklch(0.21 0.022 155);
@@ -50,7 +51,43 @@
   --border: oklch(0.905 0.013 88);
   --input: oklch(0.885 0.014 88);
   --ring: oklch(0.37 0.095 152);
+  --chart-1: #14532d;
+  --chart-2: #2f7d4f;
+  --chart-3: #5fa378;
+  --chart-4: #94b99d;
+  --chart-5: #b69154;
+  --chart-6: #7c8a7e;
   --radius: 0.75rem;
+}
+
+.dark {
+  color-scheme: dark;
+  /* Koyu yeşil-antrasit — yüksek kontrastlı fintech paleti */
+  --background: oklch(0.155 0.014 155);
+  --foreground: oklch(0.95 0.008 90);
+  --card: oklch(0.205 0.016 155);
+  --card-foreground: oklch(0.95 0.008 90);
+  --popover: oklch(0.205 0.016 155);
+  --popover-foreground: oklch(0.95 0.008 90);
+  --primary: oklch(0.64 0.13 152);
+  --primary-foreground: oklch(0.14 0.02 155);
+  --secondary: oklch(0.255 0.018 155);
+  --secondary-foreground: oklch(0.90 0.012 150);
+  --muted: oklch(0.24 0.015 155);
+  --muted-foreground: oklch(0.72 0.015 150);
+  --accent: oklch(0.27 0.04 152);
+  --accent-foreground: oklch(0.88 0.06 152);
+  --destructive: oklch(0.63 0.19 25);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.30 0.018 155);
+  --input: oklch(0.32 0.018 155);
+  --ring: oklch(0.64 0.13 152);
+  --chart-1: #4ade80;
+  --chart-2: #22c55e;
+  --chart-3: #86efac;
+  --chart-4: #34d399;
+  --chart-5: #e0b366;
+  --chart-6: #94a398;
 }
 
 @layer base {

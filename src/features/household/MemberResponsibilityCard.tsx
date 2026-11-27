@@ -130,7 +130,7 @@ export function MemberResponsibilityCard({
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
                   <div
-                    className="h-full rounded-full bg-[#b69154] transition-[width] duration-300"
+                    className="h-full rounded-full bg-[var(--chart-5)] transition-[width] duration-300"
                     style={{ width: `${computed.unassigned.widthPercent}%` }}
                   />
                 </div>

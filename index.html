@@ -7,6 +7,15 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta name="theme-color" content="#14532d" />
+    <script>
+      try {
+        if (localStorage.getItem('cuzdanim-theme') === 'dark') {
+          document.documentElement.classList.add('dark')
+          var m = document.querySelector('meta[name="theme-color"]')
+          if (m) m.setAttribute('content', '#0e1712')
+        }
+      } catch (e) {}
+    </script>
     <meta
       name="description"
       content="Cüzdanım — Kişisel ve ortak yinelenen ödeme yönetim platformu"
