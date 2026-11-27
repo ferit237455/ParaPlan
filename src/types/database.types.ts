@@ -233,6 +233,9 @@ isOneToOne: false
               "amount": string,"assigned_to": string,"category": string,"created_at": string,"created_by": string,"effective_next_due_date": string,"end_date": string,"frequency": string,"id": string,"is_active": boolean,"is_expired": boolean,"monthly_equivalent": string,"name": string,"next_due_date": string,"notes": string,"start_date": string,"updated_at": string,"workspace_id": string
             }[]
                            },
+"mark_all_notifications_read":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "mark_notification_read":
 { Args: { "p_notification_id": string }; Returns: undefined
                            },
