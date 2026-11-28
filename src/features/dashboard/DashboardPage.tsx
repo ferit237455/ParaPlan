@@ -120,14 +120,21 @@ export function DashboardPage() {
 
             <Card>
               <CardHeader className="pb-2">
-                <CardDescription>Yıllık Tahmini Maliyet</CardDescription>
+                <CardDescription>12 Aylık Tahmini Maliyet</CardDescription>
                 <CardTitle className="text-2xl tabular-nums text-foreground sm:text-3xl">
                   {formatTRY(data.yearly_total)}
                 </CardTitle>
+                <p className="pt-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+                  Aylık ortalama maliyet:{' '}
+                  <span className="text-foreground/85">
+                    {formatTRY(data.monthly_total)}
+                  </span>
+                </p>
               </CardHeader>
               <CardContent className="pt-0">
                 <p className="text-xs text-muted-foreground">
-                  12 aylık tahmini toplam tutar
+                  Mevcut ödeme düzeniniz 12 ay devam ederse oluşacak tahmini
+                  maliyet.
                 </p>
               </CardContent>
             </Card>
