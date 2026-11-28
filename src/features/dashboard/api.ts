@@ -30,6 +30,8 @@ export interface WorkspaceDashboardData {
   active_count: number
   monthly_total: string
   yearly_total: string
+  current_month_planned_total: string
+  current_month_planned_count: number
   by_category: DashboardCategorySlice[]
   by_payment: DashboardPaymentSlice[]
   upcoming_payments: DashboardUpcomingPayment[]

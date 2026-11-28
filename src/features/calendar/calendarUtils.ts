@@ -119,13 +119,15 @@ export function buildMonthGrid(year: number, month: number): CalendarCell[] {
 }
 
 /**
- * Veritabanındaki private.compute_next_due_date fonksiyonuyla birebir aynı
- * çapa tarih (next_due_date) + sıklık adım mantığını kullanarak, aktif bir
- * ödemenin verilen (year, month) ayındaki vade tarihini hesaplar.
+ * Veritabanındaki private.compute_month_planned_due_date fonksiyonuyla birebir
+ * aynı ileriye dönük çapa tarih (next_due_date) + sıklık adım mantığını
+ * kullanarak, aktif bir ödemenin verilen (year, month) ayındaki vade tarihini
+ * hesaplar.
  *
  * - Pasif ödemeler (is_active === false) dahil edilmez.
  * - 0 TL ücretsiz deneme ödemeleri dahil edilir.
- * - end_date ödeme tarihi olarak değerlendirilmez.
+ * - end_date ödeme tarihi veya aktiflik kesintisi olarak değerlendirilmez.
+ * - next_due_date öncesi aylar için geriye dönük projeksiyon yapılmaz.
  * - Ay sonu gün sıkıştırması (örn. 31 Ocak -> 28 Şubat -> 31 Mart)
  *   PostgreSQL make_interval(months => m) davranışıyla özdeştir.
  */
@@ -143,23 +145,12 @@ export function getPaymentOccurrenceInMonth(
   if (!anchor) return null
 
   const monthDiff = (year - anchor.year) * 12 + (month - anchor.month)
-  if (((monthDiff % step) + step) % step !== 0) {
+  if (monthDiff < 0 || monthDiff % step !== 0) {
     return null
   }
 
   const clampedDay = Math.min(anchor.day, daysInMonth(year, month))
-  const occurrenceIso = toIsoDate(year, month, clampedDay)
-
-  const minDate =
-    payment.start_date && payment.start_date < payment.next_due_date
-      ? payment.start_date
-      : payment.next_due_date
-
-  if (occurrenceIso < minDate) {
-    return null
-  }
-
-  return occurrenceIso
+  return toIsoDate(year, month, clampedDay)
 }
 
 export function groupPaymentsByDateForMonth(

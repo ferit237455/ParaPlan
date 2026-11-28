@@ -19,6 +19,18 @@ import { formatTRY, isZeroAmount } from '@/lib/money'
 import { DonutChartCard, type DonutSliceInput } from './DonutChartCard'
 import { useWorkspaceDashboard } from './useDashboard'
 
+const monthYearFormatter = new Intl.DateTimeFormat('tr-TR', {
+  month: 'long',
+  year: 'numeric',
+})
+
+function formatMonthYearFromIso(iso: string): string {
+  const [y, m] = iso.split('-').map(Number)
+  if (!y || !m) return 'Bu ay'
+  const raw = monthYearFormatter.format(new Date(y, m - 1, 1))
+  return raw.charAt(0).toLocaleUpperCase('tr-TR') + raw.slice(1)
+}
+
 function formatDaysUntil(days: number): string {
   if (days === 0) return 'Bugün'
   if (days === 1) return 'Yarın'
@@ -92,14 +104,16 @@ export function DashboardPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Card>
               <CardHeader className="pb-2">
-                <CardDescription>Aylık Tahmini Maliyet</CardDescription>
+                <CardDescription>Bu Ay Planlanan Ödemeler</CardDescription>
                 <CardTitle className="text-2xl tabular-nums text-primary sm:text-3xl">
-                  {formatTRY(data.monthly_total)}
+                  {formatTRY(data.current_month_planned_total)}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
                 <p className="text-xs text-muted-foreground">
-                  Aktif düzenli ödemelerin aylık eşdeğeri
+                  {data.current_month_planned_count > 0
+                    ? `${formatMonthYearFromIso(data.today)} için ${data.current_month_planned_count} planlı vade`
+                    : `${formatMonthYearFromIso(data.today)} için planlı vade bulunmuyor`}
                 </p>
               </CardContent>
             </Card>
