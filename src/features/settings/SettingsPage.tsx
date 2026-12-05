@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { KeyRound, LogOut, Mail, Moon, Sun, User } from 'lucide-react'
+import { KeyRound, LogOut, Mail, Moon, Palette, Sun, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -273,26 +273,28 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* 3. Görünüm (Açık / Koyu Tema) */}
+      {/* 3. Görünüm (Açık / Koyu / Lila Tema) */}
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
             {theme === 'dark' ? (
               <Moon className="size-4 text-primary" />
+            ) : theme === 'lilac' ? (
+              <Palette className="size-4 text-primary" />
             ) : (
               <Sun className="size-4 text-primary" />
             )}
             <CardTitle className="text-base sm:text-lg">Görünüm</CardTitle>
           </div>
           <CardDescription>
-            Uygulamanın açık veya koyu tema görünümünü seçin.
+            Uygulamanın açık, koyu veya lila tema görünümünü seçin.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div
             role="radiogroup"
             aria-label="Tema seçimi"
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
           >
             {(
               [
@@ -302,6 +304,7 @@ export function SettingsPage() {
                   description: 'Yeşil ve krem ferah görünüm',
                   icon: Sun,
                   testId: 'theme-light',
+                  swatches: ['#faf8f4', '#14532d', '#e4f0e8'],
                 },
                 {
                   value: 'dark',
@@ -309,6 +312,15 @@ export function SettingsPage() {
                   description: 'Koyu yeşil-antrasit görünüm',
                   icon: Moon,
                   testId: 'theme-dark',
+                  swatches: ['#101914', '#4ade80', '#213128'],
+                },
+                {
+                  value: 'lilac',
+                  label: 'Lila Tema',
+                  description: 'Sakin lavanta ve mor görünüm',
+                  icon: Palette,
+                  testId: 'theme-lilac',
+                  swatches: ['#f5f0fa', '#7653a6', '#e9ddf5'],
                 },
               ] as const
             ).map((opt) => {
@@ -323,22 +335,36 @@ export function SettingsPage() {
                   data-testid={opt.testId}
                   onClick={() => handleSelectTheme(opt.value)}
                   className={cn(
-                    'flex min-h-16 items-center gap-3 rounded-xl border p-3.5 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'flex min-h-20 flex-col justify-between gap-3 rounded-xl border p-3.5 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     isSelected
                       ? 'border-primary bg-accent/55 text-foreground'
                       : 'border-border bg-background/60 text-muted-foreground hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground',
                   )}
                 >
-                  <span
-                    className={cn(
-                      'flex size-10 shrink-0 items-center justify-center rounded-xl',
-                      isSelected
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-secondary text-secondary-foreground',
-                    )}
-                  >
-                    <Icon className="size-5" />
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        'flex size-9 shrink-0 items-center justify-center rounded-xl',
+                        isSelected
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-secondary text-secondary-foreground',
+                      )}
+                    >
+                      <Icon className="size-4" />
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="flex items-center gap-1"
+                    >
+                      {opt.swatches.map((hex) => (
+                        <span
+                          key={hex}
+                          className="size-3.5 rounded-full border border-border/80"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                    </span>
+                  </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground">
                       {opt.label}

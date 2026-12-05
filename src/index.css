@@ -90,6 +90,36 @@
   --chart-6: #94a398;
 }
 
+.theme-lilac {
+  color-scheme: light;
+  /* Lila ve lavanta — sakin, modern ve zarif fintech paleti */
+  --background: #f5f0fa;
+  --foreground: #2b1d3d;
+  --card: #ffffff;
+  --card-foreground: #2b1d3d;
+  --popover: #ffffff;
+  --popover-foreground: #2b1d3d;
+  --primary: #7653a6;
+  --primary-foreground: #ffffff;
+  --secondary: #efe7f7;
+  --secondary-foreground: #3c2856;
+  --muted: #efe8f6;
+  --muted-foreground: #66557d;
+  --accent: #e9ddf5;
+  --accent-foreground: #4c3272;
+  --destructive: oklch(0.52 0.19 25);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: #dfd3ec;
+  --input: #d5c6e6;
+  --ring: #7653a6;
+  --chart-1: #7653a6;
+  --chart-2: #9370c2;
+  --chart-3: #b395d8;
+  --chart-4: #5a3d82;
+  --chart-5: #b88a68;
+  --chart-6: #8b7f9c;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

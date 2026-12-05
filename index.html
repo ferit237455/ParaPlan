@@ -9,10 +9,14 @@
     <meta name="theme-color" content="#14532d" />
     <script>
       try {
-        if (localStorage.getItem('cuzdanim-theme') === 'dark') {
+        var t = localStorage.getItem('cuzdanim-theme')
+        var m = document.querySelector('meta[name="theme-color"]')
+        if (t === 'dark') {
           document.documentElement.classList.add('dark')
-          var m = document.querySelector('meta[name="theme-color"]')
           if (m) m.setAttribute('content', '#0e1712')
+        } else if (t === 'lilac') {
+          document.documentElement.classList.add('theme-lilac')
+          if (m) m.setAttribute('content', '#7653a6')
         }
       } catch (e) {}
     </script>
