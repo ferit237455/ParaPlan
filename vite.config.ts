@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Cüzdanım',
-        short_name: 'Cüzdanım',
+        name: 'ParaPlan',
+        short_name: 'ParaPlan',
         description: 'Kişisel ve ortak yinelenen ödeme yönetim platformu',
         lang: 'tr',
         start_url: '/',

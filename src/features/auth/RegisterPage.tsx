@@ -52,7 +52,7 @@ export function RegisterPage() {
         <CardHeader>
           <CardTitle>Hesap Oluştur</CardTitle>
           <CardDescription>
-            Kişisel cüzdanınız kayıt sonrası otomatik olarak hazırlanır.
+            Kişisel çalışma alanınız kayıt sonrası otomatik olarak hazırlanır.
           </CardDescription>
         </CardHeader>
         <CardContent>

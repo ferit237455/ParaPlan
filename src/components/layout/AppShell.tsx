@@ -99,7 +99,7 @@ export function AppShell() {
               <Wallet className="size-5" />
             </span>
             {!sidebarCollapsed && (
-              <span className="truncate text-base">Cüzdanım</span>
+              <span className="truncate text-base">ParaPlan</span>
             )}
           </Link>
           <Button
@@ -180,7 +180,7 @@ export function AppShell() {
                 <span className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                   <Wallet className="size-4" />
                 </span>
-                <span className="text-base">Cüzdanım</span>
+                <span className="text-base">ParaPlan</span>
               </Link>
               {workspaces.length > 1 && activeWorkspace ? (
                 <div className="relative flex min-w-0 items-center">

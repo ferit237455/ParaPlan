@@ -15,7 +15,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </div>
           <div className="space-y-0.5">
             <span className="text-lg font-semibold tracking-tight text-foreground">
-              Cüzdanım
+              ParaPlan
             </span>
             <p className="text-xs text-muted-foreground">
               Yinelenen ödemelerin sade yönetimi

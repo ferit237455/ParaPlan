@@ -1,54 +1,32 @@
-# React + TypeScript + Vite
+# ParaPlan
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**ParaPlan**, kişisel ve isteğe bağlı ortak hane bazlı yinelenen ödemelerin (abonelikler, faturalar, kira vb.) tek yerden, sade ve düzenli biçimde takip edilmesini sağlayan **mobile-first responsive web + PWA** uygulamasıdır.
 
-Currently, two official plugins are available:
+## Temel Özellikler
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Kişisel Çalışma Alanı ve İsteğe Bağlı Hane Sistemi:** Her kullanıcı kayıt sonrası otomatik olarak kişisel çalışma alanına sahip olur; dilerse katılım koduyla ortak hanelere katılabilir veya yeni hane oluşturabilir. Kişisel ve hane ödemeleri tamamen ayrı tutulur.
+- **Özet Paneli (Dashboard):** Bu ay planlanan ödemeler, 12 aylık tahmini maliyet (ve aylık ortalama maliyet), aktif ödeme sayısı, kategori/ödeme dağılım grafikleri ve yaklaşan ödemeler.
+- **Ödeme Takvimi:** Aktif çalışma alanındaki yinelenen ödemelerin aylık takvim görünümü.
+- **Uygulama İçi Bildirim Merkezi:** Yaklaşan ödeme ve abonelik bitiş tarihi hatırlatmaları.
+- **Ayarlar ve Tema:** Profil adı düzenleme, şifre değiştirme, açık ve koyu tema desteği.
 
-## Expanding the ESLint configuration
+## Teknoloji Yığını
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Zustand, React Hook Form, Zod, `decimal.js-light`, `vite-plugin-pwa`
+- **Backend / Veritabanı:** Supabase (Auth, PostgreSQL, RLS)
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+## Yerel Geliştirme
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Kontroller ve Derleme
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+```bash
+npm run lint
+npm run build
 ```
+
+> Ortam değişkenleri için `.env.example` dosyasını referans alarak `.env.local` dosyanızı yapılandırın.
