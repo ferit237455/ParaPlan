@@ -51,6 +51,4 @@ Uygulamaya tarayıcı veya mobil cihaz üzerinden doğrudan erişebilirsiniz:
 
 ---
 
-## Proje Durumu
 
-ParaPlan, temel kişisel ve hane ödeme yönetimi özelliklerini içeren, aktif olarak geliştirilen bir prototiptir.
